@@ -1,5 +1,6 @@
 {
   "Parameters" : {
+    "EnableCdcEsmLagAlarms": "true",
     "SlaViolationCheckRateExpression": "rate(15 minutes)",
     "SlaViolationCloseSchedulingLambdaTimeoutSeconds": "900",
     "SlaViolationCloseSchedulingLambdaMaxExecutionMs": "175000",
