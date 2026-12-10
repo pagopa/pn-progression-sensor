@@ -333,22 +333,17 @@ Parameters:
     Description: 'Iterator age alarm threshold for the Kinesis event source mapping of InvoicingManagerLambda'
     Default: 3600000 # 1 hour
 
-  EnableCdcEsmLagAlarms:
-    Type: String
-    Default: 'false'
-    AllowedValues: ['true', 'false']
-  CdcEsmLagThresholdMillis:
+  CdcEsmLagAlarmThresholdMillis:
     Type: Number
-    Default: 3600000
+    Default: 7200000
   CdcEsmLagPeriodSeconds:
     Type: Number
     Default: 60
-  CdcEsmLagEvaluationPeriods:
+  CdcEsmLagAlarmEvaluationPeriods:
     Type: Number
-    Default: 30
+    Default: 1
 
 Conditions:
-  CreateCdcEsmLagAlarms: !Equals [!Ref EnableCdcEsmLagAlarms, 'true']
   IsWorkDaySLAViolationsValidationAlarmEnabled: !Equals
     - !Ref WorkDaySLAViolationsValidationAlarmEnabled
     - 'true'
@@ -562,16 +557,15 @@ Resources:
   # CDC to Activity Step Manager
   ActivityStepManagerKinesisLagAlarm:
     Type: AWS::CloudFormation::Stack
-    Condition: CreateCdcEsmLagAlarms
     Properties:
       TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/esm-alarm.yaml"
       Parameters:
         AlarmName: !Sub "${ProjectName}-ActivityStepManagerLambda-Mapping-IteratorAge-Alarm"
         AlarmSNSTopicArn: !Ref AlarmSNSTopicArn
         EventSourceMappingUUID: !Ref ActivityStepManagerLambdaKinesisSource
-        LagThresholdMillis: !Ref CdcEsmLagThresholdMillis
+        LagThresholdMillis: !Ref CdcEsmLagAlarmThresholdMillis
         PeriodSeconds: !Ref CdcEsmLagPeriodSeconds
-        EvaluationPeriods: !Ref CdcEsmLagEvaluationPeriods
+        EvaluationPeriods: !Ref CdcEsmLagAlarmEvaluationPeriods
         TreatMissingData: notBreaching
 
   ActivityStepManagerLambdaKinesisSource:
